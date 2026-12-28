@@ -592,6 +592,7 @@ function App() {
     setConvertMenuOpen(false)
     if (tool === 'Merge PDF') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.setTimeout(() => inputRef.current?.click(), 180)
     } else {
       document.getElementById('active-tool')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
@@ -1132,9 +1133,9 @@ function App() {
               <div className="upload-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" /></svg>
               </div>
-              <button className="select-button" type="button">{t('Select PDF files')}</button>
+              <button className="select-button" type="button" onClick={(event) => { event.stopPropagation(); inputRef.current?.click() }}>{t('Select PDF files')}</button>
               <p>{t('or drop PDFs here')}</p>
-              <button className="merge-button empty-merge-button" type="button" disabled>
+              <button className="merge-button empty-merge-button" type="button" onClick={(event) => { event.stopPropagation(); inputRef.current?.click() }}>
                 {t('Merge PDF')}
                 <span>→</span>
               </button>
@@ -1160,7 +1161,7 @@ function App() {
                 ))}
               </div>
               {error && <p className="error-message" role="alert">{error}</p>}
-              <button className="merge-button" type="button" onClick={mergePdfs} disabled>
+              <button className="merge-button" type="button" onClick={() => inputRef.current?.click()}>
                 {t('Merge PDF')}
                 <span>→</span>
               </button>
