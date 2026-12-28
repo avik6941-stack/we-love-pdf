@@ -168,6 +168,7 @@ function App() {
   const [editText, setEditText] = useState('')
   const [editPage, setEditPage] = useState('1')
   const [editSize, setEditSize] = useState('14')
+  const [compressionQuality, setCompressionQuality] = useState<'balanced' | 'small' | 'extreme'>('balanced')
   const [authModal, setAuthModal] = useState<'login' | 'signup' | null>(null)
   const [authName, setAuthName] = useState('')
   const [authEmail, setAuthEmail] = useState('')
@@ -410,9 +411,63 @@ function App() {
           continue
         }
 
-        if (activeTool === 'Compress PDF' || activeTool === 'Repair PDF') {
+        if (activeTool === 'Compress PDF') {
+          const pdfjs = await import('pdfjs-dist')
+          pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker
+          const document = await pdfjs.getDocument({ data: bytes.slice(0) }).promise
+          const compressed = await PDFDocument.create()
+          const quality = compressionQuality === 'extreme' ? 0.42 : compressionQuality === 'small' ? 0.55 : 0.68
+          const scale = compressionQuality === 'extreme' ? 0.72 : compressionQuality === 'small' ? 0.88 : 1
+
+          for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
+            const sourcePage = await document.getPage(pageNumber)
+            const originalViewport = sourcePage.getViewport({ scale: 1 })
+            const renderViewport = sourcePage.getViewport({ scale })
+            const canvas = window.document.createElement('canvas')
+            canvas.width = Math.ceil(renderViewport.width)
+            canvas.height = Math.ceil(renderViewport.height)
+            const context = canvas.getContext('2d', { alpha: false })
+            if (!context) throw new Error('This browser cannot create compressed PDF pages.')
+            context.fillStyle = '#fff'
+            context.fillRect(0, 0, canvas.width, canvas.height)
+            await sourcePage.render({ canvasContext: context, viewport: renderViewport, canvas }).promise
+
+            const imageBlob = await new Promise<Blob>((resolve, reject) => {
+              canvas.toBlob(
+                (value) => value ? resolve(value) : reject(new Error('The compressed page could not be created.')),
+                'image/jpeg',
+                quality,
+              )
+            })
+            const image = await compressed.embedJpg(await imageBlob.arrayBuffer())
+            const page = compressed.addPage([originalViewport.width, originalViewport.height])
+            page.drawImage(image, {
+              x: 0,
+              y: 0,
+              width: originalViewport.width,
+              height: originalViewport.height,
+            })
+          }
+
+          const rasterData = await compressed.save({ useObjectStreams: true })
+          let finalData: Uint8Array = rasterData
+
+          if (rasterData.length >= bytes.byteLength) {
+            const rebuilt = await source.save({ useObjectStreams: true })
+            if (rebuilt.length < bytes.byteLength && rebuilt.length < rasterData.length) {
+              finalData = rebuilt
+            } else if (bytes.byteLength <= rasterData.length) {
+              finalData = new Uint8Array(bytes)
+            }
+          }
+
+          downloadBlob(new Blob([finalData as BlobPart], { type: 'application/pdf' }), `${baseName}-compressed.pdf`)
+          continue
+        }
+
+        if (activeTool === 'Repair PDF') {
           const data = await source.save({ useObjectStreams: true })
-          downloadBlob(new Blob([data as BlobPart], { type: 'application/pdf' }), `${baseName}-${activeTool === 'Compress PDF' ? 'compressed' : 'repaired'}.pdf`)
+          downloadBlob(new Blob([data as BlobPart], { type: 'application/pdf' }), `${baseName}-repaired.pdf`)
           continue
         }
 
@@ -596,6 +651,7 @@ function App() {
     setEditText('')
     setEditPage('1')
     setEditSize('14')
+    setCompressionQuality('balanced')
     setInfoPage(null)
     setActiveTool(tool)
     setToolWorkspaceOpen(true)
@@ -1140,6 +1196,29 @@ function App() {
                         placeholder="Example: 1,3,5-7"
                       />
                     </label>
+                  )}
+                  {activeTool === 'Compress PDF' && (
+                    <fieldset className="compression-options">
+                      <legend>Compression level</legend>
+                      <div>
+                        {([
+                          ['balanced', 'Balanced'],
+                          ['small', 'Small'],
+                          ['extreme', 'Extreme'],
+                        ] as const).map(([value, label]) => (
+                          <label key={value}>
+                            <input
+                              type="radio"
+                              name="compression-quality"
+                              value={value}
+                              checked={compressionQuality === value}
+                              onChange={() => setCompressionQuality(value)}
+                            />
+                            <span>{label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   )}
                   {activeTool === 'Edit PDF' && (
                     <div className="edit-pdf-controls">

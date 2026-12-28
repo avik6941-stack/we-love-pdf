@@ -1192,6 +1192,43 @@ main {
   color: #252936;
   background: #fff;
 }
+.compression-options {
+  width: min(520px, 100%);
+  margin: 8px auto 0;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.compression-options legend {
+  margin-bottom: 7px;
+  color: #252936;
+  font-size: 13px;
+  font-weight: 750;
+}
+.compression-options > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.compression-options label {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #dfe3ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #697184;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.compression-options label:has(input:checked) {
+  border-color: #ef3340;
+  background: #fff5f6;
+  color: #ef3340;
+}
 .edit-pdf-controls {
   width: min(520px, 100%);
   display: grid;
