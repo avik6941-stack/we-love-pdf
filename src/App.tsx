@@ -159,6 +159,7 @@ function App() {
   const [error, setError] = useState('')
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false)
   const [convertMenuOpen, setConvertMenuOpen] = useState(false)
+  const [mergeMenuOpen, setMergeMenuOpen] = useState(false)
   const [language, setLanguage] = useState(() => localStorage.getItem('we-love-pdf-language') || 'English')
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false)
   const [infoPage, setInfoPage] = useState<'privacy' | 'terms' | 'about' | 'faq' | 'contact' | null>(null)
@@ -590,9 +591,9 @@ function App() {
     setActiveTool(tool)
     setToolsMenuOpen(false)
     setConvertMenuOpen(false)
+    setMergeMenuOpen(false)
     if (tool === 'Merge PDF') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
-      window.setTimeout(() => inputRef.current?.click(), 180)
     } else {
       document.getElementById('active-tool')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
@@ -678,6 +679,7 @@ function App() {
         setConvertMenuOpen(false)
         setLanguageMenuOpen(false)
         setAuthModal(null)
+        setMergeMenuOpen(false)
       }
     }
 
@@ -743,7 +745,50 @@ function App() {
           <span><strong>We Love</strong> PDF</span>
         </button>
         <nav id="mobile-pdf-menu" aria-label="Main navigation" className={toolsMenuOpen ? 'is-open' : ''}>
-          <button type="button" className={activeTool === 'Merge PDF' ? 'nav-primary' : ''} onClick={() => openTool('Merge PDF')}>{t('Merge PDF')}</button>
+          <div className="merge-dropdown">
+            <button
+              type="button"
+              className={`dropdown-trigger merge-trigger ${activeTool === 'Merge PDF' ? 'nav-primary' : ''}`}
+              aria-expanded={mergeMenuOpen}
+              aria-controls="merge-pdf-menu"
+              onClick={() => {
+                setMergeMenuOpen((open) => !open)
+                setConvertMenuOpen(false)
+                setToolsMenuOpen(false)
+              }}
+            >
+              {t('Merge PDF')}
+              <span className="dropdown-chevron" aria-hidden="true">{mergeMenuOpen ? '⌃' : '⌄'}</span>
+            </button>
+            {mergeMenuOpen && (
+              <>
+                <div className="dropdown-backdrop" aria-hidden="true" onClick={() => setMergeMenuOpen(false)} />
+                <div className="merge-panel" id="merge-pdf-menu">
+                  <button
+                    type="button"
+                    className="dropdown-close merge-close"
+                    aria-label="Close Merge PDF"
+                    onClick={() => setMergeMenuOpen(false)}
+                  >
+                    ×
+                  </button>
+                  <p className="merge-panel-kicker">MERGE PDF</p>
+                  <h2>Combine PDFs in the order you want</h2>
+                  <p>Select two or more PDF files from your device.</p>
+                  <button
+                    type="button"
+                    className="merge-panel-button"
+                    onClick={() => {
+                      openTool('Merge PDF')
+                      window.setTimeout(() => inputRef.current?.click(), 180)
+                    }}
+                  >
+                    Select PDF files
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <button type="button" className={activeTool === 'Split PDF' ? 'nav-primary' : ''} onClick={() => openTool('Split PDF')}>{t('Split PDF')}</button>
           <button type="button" className={activeTool === 'Compress PDF' ? 'nav-primary' : ''} onClick={() => openTool('Compress PDF')}>{t('Compress PDF')}</button>
           <div className="convert-dropdown">
