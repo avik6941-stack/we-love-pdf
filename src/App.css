@@ -453,6 +453,10 @@ main {
   max-width: 420px;
   margin-top: 14px;
 }
+.empty-merge-button {
+  width: min(420px, 100%);
+  margin-top: 14px;
+}
 .other-tool-workspace.is-dragging {
   border-color: var(--red);
   background: #fff8f8;

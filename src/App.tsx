@@ -1134,6 +1134,36 @@ function App() {
               </div>
               <button className="select-button" type="button">{t('Select PDF files')}</button>
               <p>{t('or drop PDFs here')}</p>
+              <button className="merge-button empty-merge-button" type="button" disabled>
+                {t('Merge PDF')}
+                <span>→</span>
+              </button>
+            </div>
+          ) : pdfs.length === 1 ? (
+            <div className="file-workspace">
+              <div className="file-toolbar">
+                <button type="button" onClick={() => inputRef.current?.click()}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  {t('Add more files')}
+                </button>
+                <button type="button" className="clear-button" onClick={() => setPdfs([])}>{t('Clear all')}</button>
+              </div>
+              <div className="file-grid">
+                {pdfs.map((item) => (
+                  <article className="file-card" key={item.id}>
+                    <div className="file-preview"><span>PDF</span></div>
+                    <div className="file-info">
+                      <strong title={item.file.name}>{item.file.name}</strong>
+                      <span>{formatBytes(item.file.size)}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {error && <p className="error-message" role="alert">{error}</p>}
+              <button className="merge-button" type="button" onClick={mergePdfs} disabled>
+                {t('Merge PDF')}
+                <span>→</span>
+              </button>
             </div>
           ) : (
             <div className="file-workspace">
