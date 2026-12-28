@@ -216,11 +216,6 @@ main {
 .hero-section.reference-home .eyebrow {
   display: none;
 }
-.hero-section.reference-home .dropzone,
-.hero-section.reference-home .file-workspace,
-.hero-section.reference-home .error-message {
-  display: none;
-}
 .hero-section.reference-home .hero-copy h1 {
   max-width: 900px;
   margin-inline: auto;
