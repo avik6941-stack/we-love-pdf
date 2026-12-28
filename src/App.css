@@ -1324,7 +1324,36 @@ main {
   }
   .dropdown-panel::before { display: none; }
 
-@media (max-width: 760px) {
+@media (min-width: 761px) and (max-width: 900px) {
+  .reference-tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tool-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-inner {
+    grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(130px, 0.7fr));
+  }
+  .language-selector {
+    right: 0;
+  }
+}
+
+@media (min-width: 1920px) {
+  .reference-tools,
+  .trust-row,
+  .tools-heading,
+  .tool-categories,
+  .footer-inner,
+  .footer-bottom {
+    max-width: 1400px;
+  }
+  .reference-tool-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
   .topbar {
     height: 64px;
     padding: 0 16px;
@@ -1559,6 +1588,27 @@ main {
 @media (max-width: 480px) {
   .reference-tool-grid {
     grid-template-columns: 1fr;
+  }
+  .reference-filters {
+    width: 100%;
+  }
+  .file-grid {
+    grid-template-columns: 1fr;
+  }
+  .other-file-grid {
+    grid-template-columns: 1fr;
+  }
+  .dropzone,
+  .other-tool-workspace,
+  .file-workspace {
+    width: calc(100vw - 28px);
+  }
+  .merge-button,
+  .other-tool-action {
+    width: 100%;
+  }
+  .footer-bottom {
+    flex-direction: column;
   }
   .file-grid {
     grid-template-columns: 1fr;
