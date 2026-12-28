@@ -231,6 +231,12 @@ function App() {
     })
   }
 
+  const clearProcessedFiles = () => {
+    setPdfs([])
+    setError('')
+    if (inputRef.current) inputRef.current.value = ''
+  }
+
   const mergePdfs = async () => {
     if (pdfs.length < 2) {
       setError('Add at least two PDF files to merge.')
@@ -257,6 +263,7 @@ function App() {
       anchor.download = 'merged-document.pdf'
       anchor.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      clearProcessedFiles()
     } catch {
       setError('One of these PDFs could not be opened. It may be damaged or password protected.')
     } finally {
@@ -306,6 +313,7 @@ function App() {
     anchor.download = filename
     anchor.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    window.setTimeout(clearProcessedFiles, 100)
   }
 
   const parsePageRange = (range: string, pageCount: number) => {
