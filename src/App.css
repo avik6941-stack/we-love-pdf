@@ -717,9 +717,19 @@ main {
   min-height: 150px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) 150px 190px 130px 48px;
-  gap: 38px;
+  grid-template-columns: minmax(260px, 1.4fr) repeat(3, minmax(150px, 0.7fr));
+  gap: clamp(24px, 4vw, 48px);
   align-items: start;
+}
+.footer-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .footer-logo {
   display: flex;
@@ -805,9 +815,7 @@ main {
   transform: translateY(-3px);
 }
 .language-selector {
-  position: absolute;
-  right: 0;
-  bottom: 18px;
+  position: relative;
 }
 .language-trigger {
   height: 44px;
@@ -1597,6 +1605,9 @@ main {
   .footer-inner {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+  .footer-actions {
+    grid-column: 1;
   }
   .back-to-top {
     position: absolute;

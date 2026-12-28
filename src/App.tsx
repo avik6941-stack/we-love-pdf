@@ -1530,45 +1530,47 @@ function App() {
             <button type="button" onClick={() => setInfoPage('faq')}>FAQ</button>
             <button type="button" onClick={() => setInfoPage('contact')}>Contact</button>
           </nav>
-          <button
-            type="button"
-            className="back-to-top"
-            aria-label="Back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          >
-            ↑
-          </button>
-          <div className="language-selector">
+          <div className="footer-actions">
             <button
               type="button"
-              className="language-trigger"
-              aria-expanded={languageMenuOpen}
-              aria-controls="language-menu"
-              onClick={() => setLanguageMenuOpen((open) => !open)}
+              className="back-to-top"
+              aria-label="Back to top"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             >
-              <span aria-hidden="true">🌐</span>
-              <span>{language}</span>
-              <span className="language-chevron">{languageMenuOpen ? '⌃' : '⌄'}</span>
+              ↑
             </button>
-            {languageMenuOpen && (
-              <div className="language-menu" id="language-menu" role="menu" aria-label="Choose language">
-                {languages.map((item) => (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    key={item}
-                    className={language === item ? 'language-active' : ''}
-                    onClick={() => {
-                      setLanguage(item)
-                      setLanguageMenuOpen(false)
-                    }}
-                  >
-                    {language === item && <span aria-hidden="true">✓</span>}
-                    {item}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="language-selector">
+              <button
+                type="button"
+                className="language-trigger"
+                aria-expanded={languageMenuOpen}
+                aria-controls="language-menu"
+                onClick={() => setLanguageMenuOpen((open) => !open)}
+              >
+                <span aria-hidden="true">🌐</span>
+                <span>{language}</span>
+                <span className="language-chevron">{languageMenuOpen ? '⌃' : '⌄'}</span>
+              </button>
+              {languageMenuOpen && (
+                <div className="language-menu" id="language-menu" role="menu" aria-label="Choose language">
+                  {languages.map((item) => (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      key={item}
+                      className={language === item ? 'language-active' : ''}
+                      onClick={() => {
+                        setLanguage(item)
+                        setLanguageMenuOpen(false)
+                      }}
+                    >
+                      {language === item && <span aria-hidden="true">✓</span>}
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
         <div className="footer-bottom">
