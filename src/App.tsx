@@ -1025,6 +1025,19 @@ function App() {
               onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
               onDragLeave={() => setDragging(false)}
               onDrop={(event) => { event.preventDefault(); setDragging(false); addFiles(event.dataTransfer.files) }}
+              onClick={(event) => {
+                if (pdfs.length === 0 && !(event.target as HTMLElement).closest('button')) {
+                  inputRef.current?.click()
+                }
+              }}
+              role={pdfs.length === 0 ? 'button' : undefined}
+              tabIndex={pdfs.length === 0 ? 0 : undefined}
+              onKeyDown={(event) => {
+                if (pdfs.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault()
+                  inputRef.current?.click()
+                }
+              }}
             >
               {pdfs.length === 0 ? (
                 <>
