@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib'
 import { Document, Packer, Paragraph } from 'docx'
+import JSZip from 'jszip'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import './App.css'
 
@@ -254,7 +255,7 @@ function App() {
       anchor.href = url
       anchor.download = 'merged-document.pdf'
       anchor.click()
-      URL.revokeObjectURL(url)
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch {
       setError('One of these PDFs could not be opened. It may be damaged or password protected.')
     } finally {
@@ -272,9 +273,11 @@ function App() {
     setError('')
 
     try {
+      const zip = new JSZip()
       for (const item of pdfs) {
         const bytes = await item.file.arrayBuffer()
         const source = await PDFDocument.load(bytes)
+        const baseName = item.file.name.replace(/\.pdf$/i, '') || 'document'
 
         for (const [index, pageIndex] of source.getPageIndices().entries()) {
           const output = await PDFDocument.create()
@@ -282,16 +285,12 @@ function App() {
           output.addPage(page)
 
           const outputBytes = await output.save()
-          const blob = new Blob([outputBytes as BlobPart], { type: 'application/pdf' })
-          const url = URL.createObjectURL(blob)
-          const anchor = document.createElement('a')
-          const baseName = item.file.name.replace(/\.pdf$/i, '') || 'document'
-          anchor.href = url
-          anchor.download = `${baseName}-page-${index + 1}.pdf`
-          anchor.click()
-          URL.revokeObjectURL(url)
+          zip.file(`${baseName}-page-${index + 1}.pdf`, outputBytes)
         }
       }
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' })
+      downloadBlob(zipBlob, 'split-pdfs.zip')
     } catch {
       setError('One of these PDFs could not be opened. It may be damaged or password protected.')
     } finally {
