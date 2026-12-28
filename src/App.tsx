@@ -152,6 +152,7 @@ const translations: Record<string, Record<string, string>> = {
 function App() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [activeTool, setActiveTool] = useState('Merge PDF')
+  const [toolWorkspaceOpen, setToolWorkspaceOpen] = useState(false)
   const [toolFilter, setToolFilter] = useState('All')
   const [pdfs, setPdfs] = useState<PdfFile[]>([])
   const [dragging, setDragging] = useState(false)
@@ -597,6 +598,7 @@ function App() {
     setEditSize('14')
     setInfoPage(null)
     setActiveTool(tool)
+    setToolWorkspaceOpen(true)
     setToolsMenuOpen(false)
     setConvertMenuOpen(false)
     setMergeMenuOpen(false)
@@ -1071,7 +1073,7 @@ function App() {
             )}
           </div>
 
-          {activeTool !== 'Merge PDF' ? (
+          {!toolWorkspaceOpen && activeTool === 'Merge PDF' ? null : activeTool !== 'Merge PDF' ? (
             <div
               className={`other-tool-workspace ${dragging ? 'is-dragging' : ''}`}
               onDragEnter={(event) => { event.preventDefault(); setDragging(true) }}
