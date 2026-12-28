@@ -153,6 +153,14 @@ function App() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [activeTool, setActiveTool] = useState('Merge PDF')
   const [toolWorkspaceOpen, setToolWorkspaceOpen] = useState(false)
+  const [recentTools, setRecentTools] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('we-love-pdf-recent-tools')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
   const [toolFilter, setToolFilter] = useState('All')
   const [pdfs, setPdfs] = useState<PdfFile[]>([])
   const [dragging, setDragging] = useState(false)
@@ -643,6 +651,11 @@ function App() {
   }
 
   const openTool = (tool: string) => {
+    setRecentTools((current) => {
+      const next = [tool, ...current.filter((item) => item !== tool)].slice(0, 6)
+      localStorage.setItem('we-love-pdf-recent-tools', JSON.stringify(next))
+      return next
+    })
     setPdfs([])
     setError('')
     setDragging(false)
@@ -1384,6 +1397,27 @@ function App() {
                 </button>
               ))}
             </div>
+            {recentTools.length > 0 && (
+              <div className="recent-tools" aria-label="Recently used PDF tools">
+                <div className="recent-tools-heading">
+                  <strong>Recently used</strong>
+                  <button type="button" onClick={() => {
+                    setRecentTools([])
+                    localStorage.removeItem('we-love-pdf-recent-tools')
+                  }}>
+                    Clear
+                  </button>
+                </div>
+                <div className="recent-tools-grid">
+                  {recentTools.map((tool) => (
+                    <button type="button" key={tool} onClick={() => openTool(tool)}>
+                      <span className="recent-tool-icon" aria-hidden="true">{getMegaToolIcon(tool)}</span>
+                      <span>{t(tool)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="reference-tool-grid">
               {toolCategories
                 .filter((category) => toolFilter === 'All' || (
