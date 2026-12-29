@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib'
-import { Document, Packer, Paragraph } from 'docx'
-import JSZip from 'jszip'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import './App.css'
 
@@ -291,6 +289,7 @@ function App() {
     setError('')
 
     try {
+      const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       for (const item of pdfs) {
         const bytes = await item.file.arrayBuffer()
@@ -593,6 +592,7 @@ function App() {
           }
 
           if (activeTool === 'PDF to WORD') {
+            const { Document, Packer, Paragraph } = await import('docx')
             const doc = new Document({ sections: [{ children: text.split(/\n+/).filter(Boolean).map((line) => new Paragraph(line)) }] })
             const wordBlob = await Packer.toBlob(doc)
             downloadBlob(wordBlob, `${baseName}.docx`)
@@ -801,6 +801,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to PDF tools</a>
       <header className="topbar">
         <button
           type="button"
@@ -1002,7 +1003,13 @@ function App() {
               <button type="button" className="signup-button" onClick={() => openAuth('signup')}>{t('Sign up')}</button>
             </>
           )}
-          <button type="button" className="apps-button" aria-label="Open apps"><span /><span /><span /><span /><span /><span /><span /><span /><span /></button>
+          <button
+            type="button"
+            className="apps-button"
+            aria-label="Open all PDF tools"
+            aria-expanded={toolsMenuOpen}
+            onClick={() => setToolsMenuOpen((open) => !open)}
+          ><span /><span /><span /><span /><span /><span /><span /><span /><span /></button>
         </div>
       </header>
 
@@ -1061,7 +1068,7 @@ function App() {
         </div>
       )}
 
-      <main>
+      <main id="main-content">
         {infoPage ? (
           <section className="info-page">
             <button type="button" className="info-back" onClick={() => setInfoPage(null)}>
@@ -1575,7 +1582,7 @@ function App() {
         </div>
         <div className="footer-bottom">
           <span>{t('Made with ♥ for PDF lovers')}</span>
-          <span>© {new Date().getFullYear()} We Love PDF</span>
+          <span>© 2026 We Love PDF</span>
         </div>
       </footer>
     </div>

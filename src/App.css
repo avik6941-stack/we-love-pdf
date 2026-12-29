@@ -3,6 +3,33 @@
   background: #f7f8fb;
 }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  transform: translateY(-150%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #20223A;
+  color: #FFFFFF;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .16s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid rgba(81, 70, 216, 0.42);
+  outline-offset: 3px;
+}
+
 .topbar {
   height: 70px;
   padding: 0 24px;
